@@ -3,22 +3,16 @@ package it.unibo.oop.lab.lambda;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-
-import static java.util.Collections.emptyList;
-import static java.util.Collections.emptyMap;
 
 /**
  * This class will contain four utility functions on lists and maps, of which the first one is provided as example.
@@ -70,7 +64,7 @@ public final class LambdaUtilities {
      */
     public static <T> List<Optional<T>> optFilter(final List<T> list, final Predicate<T> pre) {
         final List<Optional<T>> newList = new ArrayList<>();
-        list.forEach( t -> newList.add(Optional.of(t).filter(pre)));
+        list.forEach(t -> newList.add(Optional.of(t).filter(pre)));
         return newList;
     }
 
@@ -89,15 +83,12 @@ public final class LambdaUtilities {
      *         based on the mapping done by the function
      */
     public static <R, T> Map<R, Set<T>> group(final List<T> list, final Function<T, R> op) {
-        /*
-         * Suggestion: consider Map.merge
-         */
-        Map<R, Set<T>> newMap = new HashMap<>();
-        list.forEach( t -> 
-            {
-                newMap.merge(op.apply(t), Set.of(t), (oldV, newV) -> {
-                    oldV.addAll(newV);
-                    return oldV;
+        final Map<R, Set<T>> newMap = new HashMap<>();
+        list.forEach(t -> {
+                newMap.merge(op.apply(t), Set.of(t), (existingSet, setToAdd) -> {
+                    final Set<T> newSet = new HashSet<>(existingSet);
+                    newSet.addAll(setToAdd);
+                    return newSet;
                 });
             }
         );
@@ -119,13 +110,8 @@ public final class LambdaUtilities {
      *         by the supplier
      */
     public static <K, V> Map<K, V> fill(final Map<K, Optional<V>> map, final Supplier<V> def) {
-        /*
-         * Suggestion: consider Optional.orElse
-         *
-         * Keep in mind that a map can be iterated through its forEach method
-         */
-        Map<K, V> newMap = new HashMap<>();
-        map.forEach( (k, v) -> newMap.put(k, map.get(k).orElse(def.get())));
+        final Map<K, V> newMap = new HashMap<>();
+        map.forEach((k, v) -> newMap.put(k, map.get(k).orElse(def.get())));
         return newMap;
     }
 
