@@ -2,10 +2,14 @@ package it.unibo.oop.lab.lambda;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -65,10 +69,9 @@ public final class LambdaUtilities {
      *         otherwise.
      */
     public static <T> List<Optional<T>> optFilter(final List<T> list, final Predicate<T> pre) {
-        /*
-         * Suggestion: consider Optional.filter
-         */
-        return emptyList();
+        final List<Optional<T>> newList = new ArrayList<>();
+        list.forEach( t -> newList.add(Optional.of(t).filter(pre)));
+        return newList;
     }
 
     /**
@@ -89,7 +92,16 @@ public final class LambdaUtilities {
         /*
          * Suggestion: consider Map.merge
          */
-        return emptyMap();
+        Map<R, Set<T>> newMap = new HashMap<>();
+        list.forEach( t -> 
+            {
+                newMap.merge(op.apply(t), Set.of(t), (oldV, newV) -> {
+                    oldV.addAll(newV);
+                    return oldV;
+                });
+            }
+        );
+        return newMap;
     }
 
     /**
@@ -112,7 +124,9 @@ public final class LambdaUtilities {
          *
          * Keep in mind that a map can be iterated through its forEach method
          */
-        return emptyMap();
+        Map<K, V> newMap = new HashMap<>();
+        map.forEach( (k, v) -> newMap.put(k, map.get(k).orElse(def.get())));
+        return newMap;
     }
 
     /**
