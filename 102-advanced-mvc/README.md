@@ -21,7 +21,7 @@ The default configuration file is available in the path `src/main/resources/conf
 * Use the resource loader to load the file provided in res.
   You can wrap the stream with a `StreamReader` and a `BufferedReader` to get the contents and proceed line by line.
 * The file (see the example in the "res" folder) is a [standard YAML file](https://en.wikipedia.org/wiki/YAML).
-  There are libraries to parse YML easily, but this very file is so simple that no particular strategy is required:
+  There are libraries to parse YML easily, but this file is so simple that no particular strategy is required:
   just filter what is before and after the colon.
 * Do not make the View operate on the file system.
   More precisely, the controller in its constructor must be able to read the provided configuration file,

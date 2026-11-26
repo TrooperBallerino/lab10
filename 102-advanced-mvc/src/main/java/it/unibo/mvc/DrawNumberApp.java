@@ -3,6 +3,7 @@ package it.unibo.mvc;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 
@@ -10,9 +11,10 @@ import java.util.List;
  * Application entry point for DrawNumber game.
  */
 public final class DrawNumberApp implements DrawNumberViewObserver {
-    private static final int MIN = 0;
-    private static final int MAX = 100;
-    private static final int ATTEMPTS = 10;
+    private static final String fileName = "/config.yml";
+    private final int min;
+    private final int max;
+    private final int attempts;
 
     private final DrawNumber model;
     private final List<DrawNumberView> views;
@@ -23,16 +25,26 @@ public final class DrawNumberApp implements DrawNumberViewObserver {
      * @param views
      *            the views to attach
      */
-    public DrawNumberApp(final DrawNumberView... views) {
-        /*
-         * Side-effect proof
-         */
+    public DrawNumberApp(final DrawNumberView... views) throws IOException {
         this.views = Arrays.asList(Arrays.copyOf(views, views.length));
         for (final DrawNumberView view: views) {
             view.setObserver(this);
             view.start();
         }
-        this.model = new DrawNumberImpl(MIN, MAX, ATTEMPTS);
+        
+        try {
+            final ResourceLoader resourceLoader = new ResourceLoader(fileName);
+            min = resourceLoader.getValue("minimum");
+            max = resourceLoader.getValue("maximum");
+            attempts = resourceLoader.getValue("attempts");
+            
+            this.model = new DrawNumberImpl(min, max, attempts); 
+        } catch (IOException e) {
+            for (final var view : this.views) {
+                view.displayError("An error had occured: " + e.getMessage());
+            }
+            throw e;
+        }
     }
 
     @Override
@@ -74,8 +86,7 @@ public final class DrawNumberApp implements DrawNumberViewObserver {
      *
      * @throws FileNotFoundException if the configuration file cannot be fetched
      */
-    public static void main() throws FileNotFoundException {
+    public static void main() throws IOException {
         new DrawNumberApp(new DrawNumberViewImpl());
     }
-
 }
