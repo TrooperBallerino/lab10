@@ -32,42 +32,59 @@ public final class MusicGroupImpl implements MusicGroup {
 
     @Override
     public Stream<String> orderedSongNames() {
-        return null;
+        return songs.stream().map(Song::getSongName).sorted();
     }
 
     @Override
     public Stream<String> albumNames() {
-        return null;
+        return albums.keySet().stream();
     }
 
     @Override
     public Stream<String> albumInYear(final int year) {
-        return null;
+        return albums.keySet().stream().filter(name -> albums.get(name) == year);
     }
 
     @Override
     public int countSongs(final String albumName) {
-        return -1;
+        return (int) songs.stream()
+            .filter(s -> s.getAlbumName().filter(name -> name.equals(albumName)).isPresent())
+            .count();
     }
 
     @Override
     public int countSongsInNoAlbum() {
-        return -1;
+        return (int) songs.stream().filter(s -> s.getAlbumName().isEmpty()).count();
     }
 
     @Override
     public OptionalDouble averageDurationOfSongs(final String albumName) {
-        return OptionalDouble.empty();
+        return OptionalDouble.of(
+            this.albumDuration(albumName).getAsDouble() / this.countSongs(albumName)
+        );
     }
 
     @Override
     public Optional<String> longestSong() {
-        return Optional.empty();
+        return Optional.of(
+            songs.stream().max((a, b) -> Double.compare(a.getDuration(), b.getDuration())).get().getSongName()
+        );
     }
 
     @Override
     public Optional<String> longestAlbum() {
-        return Optional.empty();
+        return albums.keySet().stream()
+            .max((a, b) -> Double.compare(albumDuration(a).getAsDouble(), albumDuration(b).getAsDouble()));
+    }
+
+    private OptionalDouble albumDuration(final String albumName) {
+        return OptionalDouble.of(
+            songs.stream()
+                .filter(s -> s.getAlbumName().filter(name -> name.equals(albumName)).isPresent())
+                .map(Song::getDuration)
+                .reduce((a, b) -> a + b)
+                .get()
+        );
     }
 
     private static final class Song {
