@@ -32,7 +32,7 @@ public interface DrawNumberView {
     /**
      * Informs the user that an error occured during the execution. 
      * 
-     * @param message 
+     * @param message the message that will be shown to the user
      */
     void displayError(String message);
 

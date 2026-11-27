@@ -8,7 +8,6 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.BufferedReader;
 import java.io.FileInputStream;
 
@@ -18,39 +17,37 @@ import java.io.FileInputStream;
 public class ResourceLoader {
 
     private final String fileToLoad;
-    private Map<String, Integer> datas;
-    
+    private final Map<String, Integer> datas;
+
     /**
      * Creates a ResourceLoader object and set the file to read.
      * 
      * @param givenFile the file to read
-     * 
-     * @throws FileNotFoundException
-     * @throws IOException
+     * @throws FileNotFoundException if the file could not have been found
+     * @throws IOException if an error occured during the closing operation
      */
     public ResourceLoader(final String givenFile) throws FileNotFoundException, IOException {
         datas = new HashMap<>();
-        this.fileToLoad = givenFile;
+        this.fileToLoad =
+            "/home/troopdanz/Documents/uni/oop/java_files/lab10/102-advanced-mvc/src/main/resources/"
+            + givenFile;
         this.importData();
     }
 
     private void importData() throws FileNotFoundException, IOException {
-        String line;
-        final InputStream inputStream = this.getClass().getResourceAsStream(fileToLoad);
-        if(Objects.isNull(inputStream)) {
-            throw new IOException("Config resource not found");
+        // final InputStream inputStream = this.getClass().getResourceAsStream(fileToLoad);
+        try (
+            BufferedReader wrappedStream = new BufferedReader(
+                new InputStreamReader(new FileInputStream(fileToLoad), StandardCharsets.UTF_8)
+            )
+        ) {
+            String line = wrappedStream.readLine();
+            while (Objects.nonNull(line)) {
+                final StringTokenizer strTokenizer = new StringTokenizer(line, ":");
+                datas.put(strTokenizer.nextToken().trim(), Integer.parseInt(strTokenizer.nextToken().trim()));
+                line = wrappedStream.readLine();
+            }
         }
-        // final InputStream inputStream = new FileInputStream("/home/troopdanz/Documents/uni/oop/java_files/lab10/102-advanced-mvc/src/main/resources/config.yml");
-        final BufferedReader wrappedStream = new BufferedReader(
-            new InputStreamReader(inputStream, StandardCharsets.UTF_8)
-        );
-
-        while (Objects.nonNull(line = wrappedStream.readLine())) {
-            StringTokenizer strTokenizer = new StringTokenizer(line, ":");
-            datas.put(strTokenizer.nextToken().trim(), Integer.parseInt(strTokenizer.nextToken().trim()));
-        }
-
-        wrappedStream.close();
     }
 
     /**
@@ -59,7 +56,7 @@ public class ResourceLoader {
      * @param key the key associated with te value
      * @return the value
      */
-    public Integer getValue(String key) {
+    public Integer getValue(final String key) {
         return datas.get(key);
     }
 

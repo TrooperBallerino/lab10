@@ -11,7 +11,7 @@ import java.util.List;
  * Application entry point for DrawNumber game.
  */
 public final class DrawNumberApp implements DrawNumberViewObserver {
-    private static final String fileName = "/config.yml";
+    private static final String FILE_NAME = "/config.yml";
     private final int min;
     private final int max;
     private final int attempts;
@@ -31,15 +31,14 @@ public final class DrawNumberApp implements DrawNumberViewObserver {
             view.setObserver(this);
             view.start();
         }
-        
+
         try {
-            final ResourceLoader resourceLoader = new ResourceLoader(fileName);
+            final ResourceLoader resourceLoader = new ResourceLoader(FILE_NAME);
             min = resourceLoader.getValue("minimum");
             max = resourceLoader.getValue("maximum");
             attempts = resourceLoader.getValue("attempts");
-            
             this.model = new DrawNumberImpl(min, max, attempts); 
-        } catch (IOException e) {
+        } catch (final IOException e) {
             for (final var view : this.views) {
                 view.displayError("An error had occured: " + e.getMessage());
             }
